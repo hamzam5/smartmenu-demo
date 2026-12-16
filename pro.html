@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Maison Atlas | SmartMenu Pro</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f8f5ee;
+            color: #173e32;
+            font: 16px system-ui, sans-serif;
+        }
+
+        header {
+            background: #173e32;
+            color: #fff;
+            padding: 24px;
+            text-align: center;
+        }
+
+        header h1 {
+            font: 46px Georgia;
+            margin: 24px 0 8px;
+        }
+
+        header p {
+            color: #e9d2a1;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: 1px solid #c6cfc6;
+            border-radius: 24px;
+            background: white;
+            color: #173e32;
+            padding: 9px 16px;
+        }
+
+        button.active {
+            background: #173e32;
+            color: white;
+        }
+
+        header button.active {
+            background: #e9d2a1;
+            color: #173e32;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: auto;
+            padding: 24px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #c6cfc6;
+            border-radius: 12px;
+            background: white;
+        }
+
+        nav {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+            gap: 18px;
+        }
+
+        .dish {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 3px 15px #173e3210;
+        }
+
+        .photo {
+            height: 220px;
+            background: #e7ddc8;
+            display: grid;
+            place-items: center;
+            font-size: 64px;
+            position: relative;
+        }
+
+        .photo.missing:after {
+            content: "Photo indisponible";
+            font-size: 14px;
+            color: #65746b;
+        }
+
+        .photo img {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .details {
+            padding: 18px;
+        }
+
+        .details h2 {
+            font: bold 22px Georgia;
+            margin: 0;
+        }
+
+        .details p {
+            color: #65746b;
+            min-height: 42px;
+        }
+
+        .price {
+            font-weight: bold;
+            color: #173e32;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            background: #173e32;
+            color: white;
+        }
+
+        footer button {
+            background: #e9d2a1;
+        }
+
+        small {
+            display: block;
+            margin-top: 15px;
+        }
+
+        dialog {
+            border: 0;
+            border-radius: 16px;
+            padding: 25px;
+            max-width: 90%;
+            color: #173e32;
+        }
+
+        dialog::backdrop {
+            background: #0007;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div id="langs">
+            <button onclick="change(0)">FR</button>
+            <button onclick="change(1)">EN</button>
+            <button onclick="change(2)">العربية</button>
+        </div>
+        <p>RESTAURANT • MARRAKECH</p>
+        <h1>Maison Atlas</h1>
+        <p id="tag"></p>
+    </header>
+
+    <main>
+        <input id="search" oninput="render()">
+        <nav id="cats"></nav>
+        <div id="grid" class="grid"></div>
+    </main>
+
+    <footer>
+        <button id="contact" onclick="document.querySelector('dialog').showModal()"></button>
+        <small id="note"></small>
+        <small>SMARTMENU PRO · HA DIGITAL</small>
+        <small>
+            Sources :
+            <a style="color: #e9d2a1" href="https://unsplash.com/">Unsplash</a>
+            ·
+            <a style="color: #e9d2a1" href="https://commons.wikimedia.org/">Wikimedia Commons</a>.
+            Visuels à remplacer par les photos autorisées du restaurant avant utilisation commerciale.
+        </small>
+    </footer>
+
+    <dialog>
+        <p id="modal"></p>
+        <button onclick="this.closest('dialog').close()">OK</button>
+    </dialog>
+
+    <script>
+        const words = [
+            [
+                'Un voyage de saveurs',
+                'Rechercher un plat…',
+                'Tout',
+                'Entrées',
+                'Plats',
+                'Desserts',
+                'Boissons',
+                'Contacter sur WhatsApp',
+                'Restaurant fictif · Prix indicatifs · Photos illustratives',
+                'Démonstration : le bouton ouvrira le WhatsApp du restaurant après configuration de son numéro.',
+                'Aucun résultat'
+            ],
+            [
+                'A journey of flavours',
+                'Search dishes…',
+                'All',
+                'Starters',
+                'Mains',
+                'Desserts',
+                'Drinks',
+                'Contact on WhatsApp',
+                'Fictional restaurant · Sample prices · Illustrative photos',
+                'Demo: this button will open the restaurant’s WhatsApp once its number is configured.',
+                'No results'
+            ],
+            [
+                'رحلة في عالم النكهات',
+                'ابحث عن طبق…',
+                'الكل',
+                'مقبلات',
+                'أطباق رئيسية',
+                'حلويات',
+                'مشروبات',
+                'تواصل عبر واتساب',
+                'مطعم افتراضي · أسعار تجريبية · صور توضيحية',
+                'نسخة تجريبية: سيتم ربط الزر برقم واتساب المطعم بعد إعداده.',
+                'لا توجد نتائج'
+            ]
+        ];
+
+        const dishes = [
+            [
+                1,
+                25,
+                '🥗',
+                'photo-1512621776951-a57141f2eefd',
+                ['Salade fraîche', 'Fresh salad', 'سلطة طازجة'],
+                ['Légumes frais et herbes', 'Fresh vegetables and herbs', 'خضروات طازجة وأعشاب']
+            ],
+            [
+                1,
+                35,
+                '🥟',
+                'https://commons.wikimedia.org/wiki/Special:FilePath/Almond-filled%20briwa.jpg?width=800',
+                ['Briouates au fromage', 'Cheese pastries', 'بريوات بالجبن'],
+                ['Feuilletés croustillants', 'Crispy pastries', 'فطائر مقرمشة']
+            ],
+            [
+                2,
+                85,
+                '🍲',
+                'https://commons.wikimedia.org/wiki/Special:FilePath/Tajine%20de%20poulet%20au%20citron%20confit%20%28mars%202022%29.JPG?width=800',
+                ['Tajine de poulet', 'Chicken tagine', 'طاجين الدجاج'],
+                ['Citron confit et olives', 'Preserved lemon and olives', 'ليمون مصير وزيتون']
+            ],
+            [
+                2,
+                110,
+                '🍛',
+                'https://commons.wikimedia.org/wiki/Special:FilePath/Couscous%20Royal%20Marocain.JPG?width=800',
+                ['Couscous royal', 'Royal couscous', 'كسكس ملكي'],
+                ['Légumes et viandes', 'Vegetables and meat', 'خضروات ولحوم']
+            ],
+            [
+                3,
+                30,
+                '🍓',
+                'photo-1490474418585-ba9bad8fd0ea',
+                ['Fruits de saison', 'Seasonal fruit', 'فواكه موسمية'],
+                ['Sélection de fruits frais', 'Fresh fruit selection', 'تشكيلة فواكه طازجة']
+            ],
+            [
+                3,
+                40,
+                '🍰',
+                'photo-1578985545062-69928b1d9587',
+                ['Gâteau maison', 'House cake', 'كعكة منزلية'],
+                ['Dessert gourmand', 'Sweet house dessert', 'حلوى لذيذة']
+            ],
+            [
+                4,
+                20,
+                '🍵',
+                'https://commons.wikimedia.org/wiki/Special:FilePath/Moroccan%20mint%20tea.jpg?width=800',
+                ['Thé à la menthe', 'Mint tea', 'شاي بالنعناع'],
+                ['Thé vert et menthe fraîche', 'Green tea and fresh mint', 'شاي أخضر ونعناع طازج']
+            ],
+            [
+                4,
+                18,
+                '☕',
+                'photo-1509042239860-f550ce710b93',
+                ['Café espresso', 'Espresso', 'قهوة إسبريسو'],
+                ['Café intense', 'Rich coffee', 'قهوة قوية']
+            ]
+        ];
+
+        let lang = 0;
+        let cat = 0;
+
+        const $ = id => document.getElementById(id);
+
+        function change(l) {
+            lang = l;
+            document.documentElement.lang = ['fr', 'en', 'ar'][l];
+            document.documentElement.dir = l === 2 ? 'rtl' : 'ltr';
+            $('search').value = '';
+            render();
+        }
+
+        function render() {
+            const w = words[lang];
+            $('tag').textContent = w[0];
+            $('search').placeholder = w[1];
+            $('contact').textContent = w[7];
+            $('note').textContent = w[8];
+            $('modal').textContent = w[9];
+
+            [...$('langs').children].forEach((button, i) => {
+                button.classList.toggle('active', i === lang);
+            });
+
+            $('cats').innerHTML = w.slice(2, 7).map((label, i) =>
+                `<button class="${cat === i ? 'active' : ''}" onclick="cat=${i};render()">${label}</button>`
+            ).join('');
+
+            const q = $('search').value.toLowerCase();
+            const filteredDishes = dishes.filter(dish =>
+                (!cat || cat === dish[0]) &&
+                (dish[4][lang] + ' ' + dish[5][lang]).toLowerCase().includes(q)
+            );
+
+            $('grid').innerHTML = filteredDishes.map(dish =>
+                `<article class="dish">
+                    <div class="photo">
+                        ${dish[3] ? `<img
+                            loading="lazy"
+                            alt="${dish[4][lang]}"
+                            src="${dish[3].startsWith('https://')
+                                ? dish[3]
+                                : 'https://images.unsplash.com/' + dish[3] + '?auto=format&fit=crop&w=800&q=85'}"
+                            onerror="this.parentElement.classList.add('missing');this.remove()"
+                        >` : ''}
+                    </div>
+                    <div class="details">
+                        <h2>${dish[4][lang]}</h2>
+                        <p>${dish[5][lang]}</p>
+                        <span class="price">${dish[1]} DH</span>
+                    </div>
+                </article>`
+            ).join('') || `<p>${w[10]}</p>`;
+        }
+
+        render();
+    </script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SmartMenu — Maison Atlas</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #f8f4eb;
+      color: #203c32;
+      font: 16px system-ui;
+    }
+
+    header {
+      background: #173e32;
+      color: #fff;
+      padding: 35px 20px;
+      text-align: center;
+    }
+
+    h1 {
+      font: 42px Georgia;
+      margin: 12px;
+    }
+
+    small {
+      letter-spacing: 2px;
+    }
+
+    main {
+      max-width: 720px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    input,
+    button {
+      font: inherit;
+      padding: 12px;
+      border: 1px solid #d9d5ca;
+      border-radius: 12px;
+    }
+
+    input {
+      width: 100%;
+      background: white;
+    }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      overflow: auto;
+      padding: 16px 0;
+    }
+
+    button {
+      white-space: nowrap;
+      background: white;
+      color: #173e32;
+      cursor: pointer;
+    }
+
+    button.active {
+      background: #173e32;
+      color: white;
+    }
+
+    article {
+      display: flex;
+      gap: 15px;
+      background: white;
+      border-radius: 16px;
+      padding: 17px;
+      margin: 12px 0;
+      align-items: center;
+    }
+
+    article .emoji {
+      font-size: 38px;
+      background: #f3eee3;
+      padding: 12px;
+      border-radius: 12px;
+    }
+
+    h3,
+    p {
+      margin: 4px 0;
+    }
+
+    p {
+      font-size: 14px;
+      color: #626b64;
+    }
+
+    strong {
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: #68756d;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <small>HA DIGITAL • DÉMONSTRATION</small>
+    <h1>Maison Atlas</h1>
+    Cuisine marocaine & café<br>
+    <p style="color: #d8e5d9">Un voyage de saveurs</p>
+  </header>
+
+  <main>
+    <input
+      id="search"
+      placeholder="Rechercher un plat…"
+      aria-label="Rechercher un plat"
+    >
+    <nav id="nav"></nav>
+    <section id="items"></section>
+    <p>Merci de signaler toute allergie au personnel.</p>
+  </main>
+
+  <footer>
+    Restaurant fictif • Prix illustratifs<br>
+    SmartMenu par HA Digital
+  </footer>
+
+  <script>
+    const data = [
+      ['Entrées', 'Salade marocaine', 'Tomates, concombre et herbes', 25, '🥗'],
+      ['Entrées', 'Briouates', 'Feuilletés au fromage', 35, '🥟'],
+      ['Plats', 'Tajine de poulet', 'Citron confit et olives', 85, '🍲'],
+      ['Plats', 'Couscous royal', 'Légumes et viandes', 110, '🍛'],
+      ['Plats', 'Tajine de kefta', 'Tomates et œufs', 75, '🍳'],
+      ['Desserts', 'Salade de fruits', 'Fruits de saison', 30, '🍓'],
+      ['Desserts', 'Pâtisseries marocaines', 'Assortiment maison', 35, '🍪'],
+      ['Boissons', 'Thé à la menthe', 'Thé vert et menthe fraîche', 20, '🍵'],
+      ['Boissons', 'Jus d’orange', 'Orange pressée', 25, '🍊'],
+      ['Boissons', 'Café espresso', 'Café intense', 18, '☕']
+    ];
+
+    let cat = 'Tout';
+    const nav = document.querySelector('#nav');
+    const items = document.querySelector('#items');
+    const search = document.querySelector('#search');
+
+    function render() {
+      nav.innerHTML = '';
+
+      for (const c of ['Tout', ...new Set(data.map(d => d[0]))]) {
+        const b = document.createElement('button');
+        b.textContent = c;
+        b.className = c === cat ? 'active' : '';
+        b.onclick = () => {
+          cat = c;
+          render();
+        };
+        nav.append(b);
+      }
+
+      const matches = data.filter(
+        d =>
+          (cat === 'Tout' || d[0] === cat) &&
+          d.slice(1, 3).join(' ').toLowerCase().includes(search.value.toLowerCase())
+      );
+
+      items.innerHTML =
+        matches
+          .map(
+            d =>
+              `<article><span class="emoji">${d[4]}</span><div><h3>${d[1]}</h3><p>${d[2]}</p></div><strong>${d[3]} DH</strong></article>`
+          )
+          .join('') || '<p>Aucun plat trouvé.</p>';
+    }
+
+    search.oninput = render;
+    render();
+  </script>
+</body>
+</html>
